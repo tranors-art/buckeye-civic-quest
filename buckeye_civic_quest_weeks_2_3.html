@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buckeye Civic Quest: Weeks 2 &amp; 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy-dark: #0f172a;
+      --scarlet: #dc2626;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --cream: #fffdf7;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(#cbd5e1 1.25px, transparent 1.25px),
+        radial-gradient(#e2e8f0 1.25px, #fffdf7 1.25px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--navy-dark);
+      overflow-x: hidden;
+    }
+
+    .heading-font {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .quest-card {
+      border: 3px solid #0f172a;
+      box-shadow: 6px 6px 0px #0f172a;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .quest-card-sm {
+      border: 2.5px solid #0f172a;
+      box-shadow: 4px 4px 0px #0f172a;
+    }
+
+    .quest-btn {
+      border: 3px solid #0f172a;
+      box-shadow: 4px 4px 0px #0f172a;
+      transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .quest-btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #0f172a;
+    }
+
+    .quest-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0f172a;
+    }
+
+    .quest-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ohio-burgee {
+      clip-path: polygon(0 0, 100% 16%, 82% 50%, 100% 84%, 0 100%);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      75% { transform: scale(1.015); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shakeHoriz {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .animate-float {
+      animation: floatBob 3s ease-in-out infinite;
+    }
+
+    .animate-shake {
+      animation: shakeHoriz 0.36s ease-in-out;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    @media print {
+      body {
+        background: white !important;
+        background-image: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #certificate-printable {
+        box-shadow: none !important;
+        border: 6px double #0f172a !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas" class="no-print"></canvas>
+
+  <!-- TOP NAVIGATION / HUD HEADER -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white border-b-4 border-amber-400 shadow-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHubIfReady()">
+        <div class="w-11 h-9 bg-red-600 ohio-burgee flex items-center justify-center border-2 border-white shrink-0">
+          <span class="text-white font-black text-xs pr-1">OH</span>
+        </div>
+        <div>
+          <h1 class="heading-font text-base sm:text-xl font-black tracking-tight text-white leading-none">
+            Buckeye Civic Quest <span class="text-amber-400">Weeks 2 &amp; 3</span>
+          </h1>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-[11px] font-bold text-slate-300 hidden md:inline">
+              Ohio Grade 4 • CS 15, 17, 18, 19, 20, 22 &amp; 23
+            </span>
+            <span id="save-indicator" class="inline-flex items-center gap-1 bg-emerald-950/90 text-emerald-300 border border-emerald-500/60 rounded-full px-2 py-0.2 text-[10px] font-extrabold transition-all">
+              <span>💾</span>
+              <span id="save-indicator-text">Progress Saved ✓</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Profile Badge & Stats HUD -->
+      <div id="hud-stats" class="hidden flex items-center gap-2 flex-wrap">
+        <button onclick="openProfileModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 rounded-full px-3 py-1 transition cursor-pointer" title="Click to edit Name or Date">
+          <span id="hud-avatar" class="text-sm">🧭</span>
+          <span id="hud-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[130px] sm:max-w-[180px]">Student</span>
+          <span class="text-[10px] text-amber-300 font-black">✎</span>
+        </button>
+
+        <div class="flex items-center gap-1 bg-amber-400 text-slate-950 border-2 border-white rounded-full px-2.5 py-1" title="Civic XP">
+          <span class="text-xs">⚡</span>
+          <span id="hud-xp" class="font-black text-xs">0 XP</span>
+        </div>
+
+        <div class="flex items-center gap-1 bg-emerald-400 text-slate-950 border-2 border-white rounded-full px-2.5 py-1" title="1st-Try Questions Correct">
+          <span class="text-xs">🎯</span>
+          <span id="hud-first-try" class="font-black text-xs">0/24</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons: My Score Sheet, Field Guide Hint, Sound, Reset/Teacher -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="score-sheet-btn" onclick="openScoreSheetModal()" class="quest-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5" title="View your scores by Ohio Standard to copy onto your recording sheet">
+          <span>📊</span>
+          <span>My Score Sheet</span>
+        </button>
+
+        <button id="field-guide-btn" onclick="openFieldGuideModal()" class="hidden quest-btn bg-sky-300 hover:bg-sky-200 text-slate-950 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1" title="Open Current Lesson Mini-Lesson">
+          <span>📘</span>
+          <span class="hidden lg:inline">Lesson Hint</span>
+        </button>
+
+        <button onclick="toggleSound()" class="quest-btn bg-slate-700 hover:bg-slate-600 text-white border-white rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold" title="Toggle Sound Effects">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <button onclick="openResetModal()" class="quest-btn bg-red-200 hover:bg-red-300 text-red-950 rounded-xl px-2.5 py-1.5 text-xs font-black flex items-center gap-1" title="Reset progress or switch to a new student">
+          <span>🔄</span>
+          <span class="hidden sm:inline">Reset / New Student</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Quest Progress Bar -->
+    <div id="quest-progress-wrapper" class="hidden bg-slate-800 h-2.5 w-full border-t border-slate-700">
+      <div id="quest-progress-bar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="app-container" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Screens rendered dynamically -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="no-print text-center py-4 text-xs font-bold text-slate-500">
+    Buckeye Civic Quest: Weeks 2 &amp; 3 • Auto-Saves on This Device • Aligned to Ohio Grade 4 Social Studies Standards
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MY SCORE SHEET (MATCHES PRINTABLE STUDENT RECORDING SHEET)   -->
+  <!-- ===================================================================== -->
+  <div id="score-sheet-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="quest-card bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 animate-pop">
+      <div class="flex items-start justify-between gap-4 border-b-3 border-slate-900 pb-4 mb-4">
+        <div>
+          <span class="inline-block bg-emerald-300 text-slate-950 border-2 border-slate-900 rounded-full px-3 py-0.5 text-xs font-black uppercase tracking-wider mb-1">
+            Official Student Recording Helper
+          </span>
+          <h2 class="heading-font text-2xl sm:text-3xl font-black text-slate-950">
+            My Score Sheet: Weeks 2 &amp; 3
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+            Student: <span id="ss-student-name" class="text-slate-950 underline">Not Set</span> &nbsp;•&nbsp;
+            Date: <span id="ss-student-date" class="text-slate-950 underline">Today</span>
+          </p>
+        </div>
+        <button onclick="closeScoreSheetModal()" class="quest-btn bg-red-600 text-white rounded-xl w-10 h-10 flex items-center justify-center font-black text-lg shrink-0">✕</button>
+      </div>
+
+      <!-- Step-by-Step Directions Banner -->
+      <div class="bg-amber-100 border-2 border-slate-900 rounded-2xl p-4 mb-5">
+        <h3 class="font-black text-slate-950 text-sm sm:text-base mb-1.5 flex items-center gap-2">
+          <span>✏️</span>
+          <span>Directions: How to Fill Out Your Paper Recording Sheet</span>
+        </h3>
+        <ol class="list-decimal list-inside text-xs sm:text-sm font-bold text-slate-800 space-y-1">
+          <li>Look at each row below and match the <strong>Lesson &amp; Ohio Standard</strong> to your paper sheet.</li>
+          <li>Write your <strong>1st-Try Score</strong> (out of 4) and your <strong>Percent</strong> in the matching boxes.</li>
+          <li>In the <strong>Missed Questions / Notes</strong> column, copy any question numbers &amp; topics you missed on your first try so you know what to review!</li>
+          <li>Your work saves automatically on this computer if you close out and finish later.</li>
+        </ol>
+      </div>
+
+      <!-- Exact 6-Row Table Matching Printed Student Recording Sheet -->
+      <div class="overflow-x-auto border-3 border-slate-900 rounded-2xl mb-5">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-3 font-black border-r border-slate-700">Lesson &amp; Mission</th>
+              <th class="p-3 font-black border-r border-slate-700">Ohio Standard</th>
+              <th class="p-3 font-black border-r border-slate-700 text-center">1st-Try Score</th>
+              <th class="p-3 font-black border-r border-slate-700 text-center">Percent</th>
+              <th class="p-3 font-black">Missed Questions / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="score-sheet-tbody" class="divide-y-2 divide-slate-900 font-bold text-slate-900">
+            <!-- Populated dynamically -->
+          </tbody>
+          <tfoot>
+            <tr class="bg-amber-200 border-t-3 border-slate-900 font-black text-slate-950">
+              <td colspan="2" class="p-3 text-sm sm:text-base">Overall WebQuest Score (All 6 Missions)</td>
+              <td id="ss-overall-score" class="p-3 text-center text-base">0 / 24</td>
+              <td id="ss-overall-pct" class="p-3 text-center text-base">0%</td>
+              <td id="ss-overall-status" class="p-3 text-xs sm:text-sm">0 of 6 Missions Completed</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Footer Actions: Copy Summary Report & Close -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button onclick="copySummaryReport()" class="quest-btn w-full sm:w-auto bg-sky-300 hover:bg-sky-200 text-slate-950 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-black flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span>Copy Summary Report (For Digital Turn-In)</span>
+        </button>
+
+        <button onclick="closeScoreSheetModal()" class="quest-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-xl px-6 py-2.5 text-sm font-black">
+          Done &amp; Return to Game ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FIELD GUIDE HINT (MINI-LESSON REFERENCE DURING MISSION)      -->
+  <!-- ===================================================================== -->
+  <div id="field-guide-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="quest-card bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 animate-pop">
+      <div class="flex items-start justify-between gap-4 border-b-2 border-slate-200 pb-3 mb-4">
+        <div>
+          <span class="inline-block bg-sky-100 text-sky-950 border-2 border-slate-900 rounded-full px-3 py-0.5 text-xs font-black uppercase">Mini-Lesson Reference</span>
+          <h2 id="fg-modal-title" class="heading-font text-2xl font-black text-slate-900 mt-1">Mission Field Guide</h2>
+        </div>
+        <button onclick="closeFieldGuideModal()" class="quest-btn bg-red-600 text-white rounded-xl w-10 h-10 flex items-center justify-center font-black text-lg">✕</button>
+      </div>
+      <div id="fg-modal-body" class="space-y-3 text-sm sm:text-base text-slate-800"></div>
+      <div class="mt-5 pt-3 border-t-2 border-slate-200 text-right">
+        <button onclick="closeFieldGuideModal()" class="quest-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-xl px-5 py-2 font-black text-sm">
+          Back to Question ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: EDIT STUDENT PROFILE (NAME & DATE)                           -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="quest-card bg-white rounded-3xl max-w-md w-full p-6 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
+        <h2 class="heading-font text-xl font-black text-slate-950">Edit Student Name &amp; Date</h2>
+        <button onclick="closeProfileModal()" class="quest-btn bg-red-600 text-white rounded-xl w-9 h-9 flex items-center justify-center font-black">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-black uppercase text-slate-700 mb-1">First &amp; Last Name *</label>
+          <input id="edit-name-inp" type="text" maxlength="36" class="w-full border-3 border-slate-900 rounded-xl px-3.5 py-2.5 font-bold text-slate-950" />
+        </div>
+        <div>
+          <label class="block text-xs font-black uppercase text-slate-700 mb-1">Date</label>
+          <input id="edit-date-inp" type="text" maxlength="24" class="w-full border-3 border-slate-900 rounded-xl px-3.5 py-2.5 font-bold text-slate-950" />
+        </div>
+        <button onclick="saveProfileEdits()" class="quest-btn w-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-xl py-3 font-black text-base">
+          Save Changes ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: TWO-STEP RESET / NEW STUDENT CONFIRMATION                    -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="quest-card bg-white rounded-3xl max-w-md w-full p-6 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
+        <span class="bg-red-100 text-red-900 border-2 border-red-800 rounded-full px-3 py-0.5 text-xs font-black uppercase">⚠️ Reset / New Student</span>
+        <button onclick="closeResetModal()" class="quest-btn bg-slate-200 text-slate-900 rounded-xl w-9 h-9 flex items-center justify-center font-black">✕</button>
+      </div>
+
+      <div id="reset-step-1">
+        <h3 class="heading-font text-xl font-black text-slate-950 mb-2">Start Fresh for a New Student?</h3>
+        <p class="text-sm font-bold text-slate-700 mb-4">
+          Make sure you have already written your scores onto your paper <strong>Student Recording Sheet</strong> before resetting!
+        </p>
+        <div class="flex gap-3">
+          <button onclick="closeResetModal()" class="quest-btn flex-1 bg-white hover:bg-slate-100 text-slate-950 rounded-xl py-2.5 font-black text-sm">
+            Keep My Progress
+          </button>
+          <button onclick="advanceResetStep2()" class="quest-btn flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl py-2.5 font-black text-sm">
+            Yes, Continue ➔
+          </button>
+        </div>
+      </div>
+
+      <div id="reset-step-2" class="hidden">
+        <h3 class="heading-font text-xl font-black text-red-700 mb-2">Final Confirmation</h3>
+        <p class="text-sm font-bold text-slate-800 mb-4">
+          This will permanently erase all saved answers, 1st-try scores, and XP on this browser so a new student can play from the beginning.
+        </p>
+        <div class="flex gap-3">
+          <button onclick="closeResetModal()" class="quest-btn flex-1 bg-white hover:bg-slate-100 text-slate-950 rounded-xl py-2.5 font-black text-sm">
+            Cancel
+          </button>
+          <button onclick="executeFullReset()" class="quest-btn flex-1 bg-red-600 hover:bg-red-500 text-white rounded-xl py-2.5 font-black text-sm">
+            Erase &amp; Start Over
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST MESSAGE BOX -->
+  <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-sm quest-card bg-slate-900 text-white rounded-2xl p-4 flex items-center gap-3 animate-pop">
+    <span id="toast-emoji" class="text-2xl">🎉</span>
+    <p id="toast-text" class="text-sm font-extrabold"></p>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (Zero external audio URLs)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'triangle', delay = 0, vol = 0.13) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (!state.soundEnabled) return;
+      if (kind === 'click') {
+        playTone(523.25, 0.07, 'sine', 0, 0.09);
+      } else if (kind === 'correct') {
+        playTone(523.25, 0.11, 'triangle', 0, 0.14);
+        playTone(659.25, 0.11, 'triangle', 0.08, 0.14);
+        playTone(783.99, 0.2, 'triangle', 0.16, 0.16);
+      } else if (kind === 'wrong') {
+        playTone(250, 0.14, 'sawtooth', 0, 0.09);
+        playTone(215, 0.2, 'sawtooth', 0.11, 0.09);
+      } else if (kind === 'fanfare') {
+        playTone(523.25, 0.12, 'triangle', 0, 0.15);
+        playTone(659.25, 0.12, 'triangle', 0.1, 0.15);
+        playTone(783.99, 0.12, 'triangle', 0.2, 0.15);
+        playTone(1046.5, 0.4, 'triangle', 0.3, 0.18);
+      }
+    }
+
+    // =========================================================================
+    // 2. CANVAS CONFETTI CELEBRATION ENGINE
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#dc2626', '#f59e0b', '#10b981', '#0284c7', '#0f172a'];
+      const pieces = [];
+      for (let i = 0; i < 95; i++) {
+        pieces.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+          y: canvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 15,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12
+        });
+      }
+
+      let frame = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = 0;
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.42;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 30) {
+            active++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (active > 0 && frame < 140) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // =========================================================================
+    // 3. CURRICULUM DATA — 6 MISSIONS x 4 QUESTIONS = 24 TOTAL QUESTIONS
+    //    Aligned line-by-line to "Buckeye Civic Quest: Student Recording Sheet"
+    // =========================================================================
+    const AVATARS = [
+      { id: 'explorer', name: 'Buckeye Explorer', emoji: '🧭', role: 'Constitution Detective' },
+      { id: 'statehouse', name: 'Columbus Scout', emoji: '🏛️', role: 'Lawmaking Specialist' },
+      { id: 'guardian', name: 'Civic Guardian', emoji: '🛡️', role: 'Checks & Balances Pro' },
+      { id: 'changemaker', name: 'Ohio Changemaker', emoji: '🌰', role: 'Community Problem-Solver' }
+    ];
+
+    const MISSIONS = [
+      {
+        id: 1,
+        weekLabel: 'W2 • Lesson 1',
+        title: 'Rulebooks: Constitutions',
+        standardCode: 'Ohio CS 18',
+        standardSubtitle: 'U.S. & Ohio Constitutions',
+        badge: 'Constitution Detective',
+        icon: '📜',
+        accent: 'bg-blue-600',
+        tint: 'bg-blue-50',
+        briefing: [
+          {
+            icon: '📘',
+            title: 'Written Rulebooks for Government',
+            text: 'Both the U.S. Constitution (1787) and the Ohio Constitution (1803 / 1851) act as written rulebooks. They organize government, limit leaders’ power, and protect citizens’ rights.'
+          },
+          {
+            icon: '🇺🇸',
+            title: 'U.S. Constitution vs. Ohio Constitution',
+            text: 'The U.S. Constitution sets rules for the entire nation, while the Ohio Constitution organizes Ohio’s state government in Columbus, local schools, and state-level rights.'
+          },
+          {
+            icon: '🤝',
+            title: 'Shared Democratic Ideas',
+            text: 'Both constitutions begin with "We the People" (popular sovereignty—power comes from the people), divide government into three branches, and include a Bill of Rights.'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'Purpose of a Constitution',
+            icon: '📜',
+            prompt: 'Why do both the United States and the State of Ohio have written constitutions?',
+            options: [
+              { id: 'a', text: 'To act as a rulebook that organizes government, limits leaders’ power, and protects citizens’ rights.', correct: true },
+              { id: 'b', text: 'To list the prices of groceries, sneakers, and video games in Ohio stores.', correct: false },
+              { id: 'c', text: 'So that one leader can make every rule without ever holding elections.', correct: false }
+            ],
+            hint: 'Think of a constitution as the supreme rulebook that tells the government what it can and cannot do.',
+            explanation: 'Correct! A constitution is a written rulebook that sets up government, limits power, and protects citizens’ rights.'
+          },
+          {
+            qNum: 2,
+            topic: 'U.S. vs. Ohio Constitutions',
+            icon: '🌰',
+            prompt: 'How is the Ohio Constitution different from the U.S. Constitution?',
+            options: [
+              { id: 'a', text: 'The Ohio Constitution sets up treaties with foreign countries and commands the U.S. Navy.', correct: false },
+              { id: 'b', text: 'The Ohio Constitution specifically organizes Ohio’s state government, state courts, and public schools.', correct: true },
+              { id: 'c', text: 'The Ohio Constitution only applies to people living in New York and California.', correct: false }
+            ],
+            hint: 'The U.S. Constitution is for the whole country; what does Ohio’s state constitution focus on?',
+            explanation: 'Spot on! The Ohio Constitution organizes our state government in Columbus, Ohio courts, and public education for Ohioans.'
+          },
+          {
+            qNum: 3,
+            topic: 'Limiting Government Power',
+            icon: '🛑',
+            prompt: 'Suppose a state leader wanted to cancel elections and stay in office forever. How does the Constitution prevent this?',
+            options: [
+              { id: 'a', text: 'Constitutions limit government leaders’ power and require regular elections.', correct: true },
+              { id: 'b', text: 'Leaders do not have to follow the Constitution once they win one election.', correct: false },
+              { id: 'c', text: 'Only the local library can decide when elections happen.', correct: false }
+            ],
+            hint: 'Remember: nobody—not even a President or Governor—is above the constitutional rulebook.',
+            explanation: 'Yes! Written constitutions limit government power and guarantee regular elections chosen by the people.'
+          },
+          {
+            qNum: 4,
+            topic: 'Shared Constitutional Ideas',
+            icon: '🗽',
+            prompt: 'Which important idea is shared by BOTH the U.S. Constitution and the Ohio Constitution?',
+            options: [
+              { id: 'a', text: 'Government power comes from the people ("We the People"), and citizens’ rights are protected.', correct: true },
+              { id: 'b', text: 'Citizens are not allowed to speak at public meetings or write newspapers.', correct: false },
+              { id: 'c', text: 'Only one branch of government writes, enforces, and judges all laws.', correct: false }
+            ],
+            hint: 'Think about "We the People," three branches of government, and the Bill of Rights.',
+            explanation: 'Awesome! Both constitutions are built on popular sovereignty ("We the People"), three branches, and protecting rights.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        weekLabel: 'W2 • Lesson 2',
+        title: 'Taxes & Public Goods',
+        standardCode: 'Ohio CS 22 & 23',
+        standardSubtitle: 'Taxes & Public Goods',
+        badge: 'Public Budget Boss',
+        icon: '💰',
+        accent: 'bg-amber-500',
+        tint: 'bg-amber-50',
+        briefing: [
+          {
+            icon: '💵',
+            title: 'How Taxes Fund Communities',
+            text: 'Local, state, and federal governments collect taxes (like sales tax, income tax, and property tax) from citizens and businesses to pay for shared community needs.'
+          },
+          {
+            icon: '🚒',
+            title: 'Public Goods & Services',
+            text: 'Public goods are paid for by taxes and open for everyone to use—like public schools, fire & EMS departments, Ohio highways, public libraries, and parks.'
+          },
+          {
+            icon: '🛍️',
+            title: 'Private Goods vs. Public Goods',
+            text: 'Private goods are made and sold by private businesses to individual buyers—such as sneakers, video games, or ice cream cones.'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'Public vs. Private Goods',
+            icon: '🚒',
+            prompt: 'Which of these is an example of a PUBLIC GOOD funded by taxes for everyone in the community?',
+            options: [
+              { id: 'a', text: 'A brand-new pair of basketball sneakers bought at a mall store.', correct: false },
+              { id: 'b', text: 'A neighborhood fire truck and public park that protect and serve all residents.', correct: true },
+              { id: 'c', text: 'A handheld video game console purchased for your bedroom.', correct: false }
+            ],
+            hint: 'Ask yourself: Which item is paid for by taxes and shared by the whole community?',
+            explanation: 'Right! Fire departments, public parks, and libraries are public goods paid for by taxes for everyone.'
+          },
+          {
+            qNum: 2,
+            topic: 'How Taxes Pay for Roads & Schools',
+            icon: '🛣️',
+            prompt: 'Where does the money come from to pave Ohio highways, run public schools, and pay firefighters?',
+            options: [
+              { id: 'a', text: 'Governments collect taxes (such as sales, income, and property taxes) from citizens and businesses.', correct: true },
+              { id: 'b', text: 'Firefighters sell lemonade and video games to pay for fire engines.', correct: false },
+              { id: 'c', text: 'Highways and school buildings do not cost any money to build or repair.', correct: false }
+            ],
+            hint: 'Governments collect revenue from citizens and businesses to fund public services.',
+            explanation: 'Correct! Taxes collected by local, state, and national governments pay for roads, schools, and emergency services.'
+          },
+          {
+            qNum: 3,
+            topic: 'Community Tax Budget Choices',
+            icon: '🪙',
+            prompt: 'Your town has limited tax money this year. Leaders decide to spend it on fixing broken bridge roads and Fire/EMS rescue instead of building a fancy statue. Why?',
+            options: [
+              { id: 'a', text: 'Governments must budget limited tax dollars to prioritize essential safety and public needs first.', correct: true },
+              { id: 'b', text: 'Governments have unlimited money and never have to make budget choices.', correct: false },
+              { id: 'c', text: 'Bridges and fire trucks are private goods owned by toy companies.', correct: false }
+            ],
+            hint: 'Just like families, governments have a limited budget and must fund essential services first.',
+            explanation: 'Great thinking! Because tax revenue is limited, leaders must budget carefully for essential community services.'
+          },
+          {
+            qNum: 4,
+            topic: 'Why Taxes Matter to Everyone',
+            icon: '🏫',
+            prompt: 'What would happen in an Ohio community if nobody paid any taxes?',
+            options: [
+              { id: 'a', text: 'Public schools, libraries, snowplows, and emergency services would not have money to operate.', correct: true },
+              { id: 'b', text: 'Everyone would automatically get free roads and free fire trucks forever.', correct: false },
+              { id: 'c', text: 'Nothing would change because taxes are never used for community services.', correct: false }
+            ],
+            hint: 'Think about all the public services that rely on tax dollars every single day.',
+            explanation: 'Spot on! Without taxes, communities could not fund public schools, libraries, safe roads, or emergency responders.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        weekLabel: 'W2 • Lesson 3',
+        title: 'The Lawmaking Process',
+        standardCode: 'Ohio CS 17',
+        standardSubtitle: 'How Laws Are Made',
+        badge: 'Statehouse Lawmaker',
+        icon: '🏛️',
+        accent: 'bg-red-600',
+        tint: 'bg-red-50',
+        briefing: [
+          {
+            icon: '💡',
+            title: 'Step 1 & 2: Idea to Bill & Committee',
+            text: 'Every law starts as an idea from citizens or lawmakers. A legislator writes it down as a "bill," and a small committee studies and improves it.'
+          },
+          {
+            icon: '🗳️',
+            title: 'Step 3: Debate & Vote in Both Houses',
+            text: 'At the Ohio Statehouse in Columbus (or U.S. Congress), both the House of Representatives and the Senate debate and vote on the bill.'
+          },
+          {
+            icon: '✍️',
+            title: 'Step 4 & 5: Sign or Veto',
+            text: 'If both chambers pass the bill, it goes to the Ohio Governor (or U.S. President), who can sign it into law or VETO (reject) it.'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'Definition of a Bill',
+            icon: '📝',
+            prompt: 'In the Ohio and U.S. lawmaking process, what is a "bill"?',
+            options: [
+              { id: 'a', text: 'A written idea or proposal for a new law before it is approved and signed.', correct: true },
+              { id: 'b', text: 'A receipt you get after buying lunch at a restaurant.', correct: false },
+              { id: 'c', text: 'A Supreme Court judge’s gavel.', correct: false }
+            ],
+            hint: 'Before an idea officially becomes a law, lawmakers write it down as a ___ .',
+            explanation: 'Correct! A bill is a written proposal for a new law that lawmakers debate and vote on.'
+          },
+          {
+            qNum: 2,
+            topic: 'Next Step After Committee',
+            icon: '🏛️',
+            prompt: 'After a lawmaker introduces a bill and a committee studies and approves it, what happens NEXT?',
+            options: [
+              { id: 'a', text: 'It immediately becomes a law without anyone ever voting on it.', correct: false },
+              { id: 'b', text: 'Members of both the House of Representatives and the Senate debate and vote on the bill.', correct: true },
+              { id: 'c', text: 'The local fire chief signs it into law.', correct: false }
+            ],
+            hint: 'Remember the path: Idea -> Committee -> Vote in both chambers -> Governor/President.',
+            explanation: 'Yes! Both chambers of the legislature (House and Senate) must debate and pass the bill before it goes to the Governor or President.'
+          },
+          {
+            qNum: 3,
+            topic: 'Veto Power & Override',
+            icon: '🚫',
+            prompt: 'Both the Ohio House and Senate pass a bill, but the Ohio Governor disagrees with it and rejects it. What is this executive action called?',
+            options: [
+              { id: 'a', text: 'A Veto (which lawmakers can only override with a supermajority vote).', correct: true },
+              { id: 'b', text: 'A Petition', correct: false },
+              { id: 'c', text: 'A Census', correct: false }
+            ],
+            hint: 'This 4-letter word means the Governor or President rejects a bill passed by lawmakers.',
+            explanation: 'Spot on! Rejecting a bill is called a VETO—an important check on the legislative branch!'
+          },
+          {
+            qNum: 4,
+            topic: 'Citizen Role in Lawmaking',
+            icon: '📣',
+            prompt: 'An Ohio 4th-grade class notices that monarch butterflies need more native milkweed plants along state highways. How can they help start the lawmaking process?',
+            options: [
+              { id: 'a', text: 'Write letters or emails to their Ohio State Representative or Senator proposing a bill idea.', correct: true },
+              { id: 'b', text: 'Walk into the Ohio Statehouse and sign their own law without a vote.', correct: false },
+              { id: 'c', text: 'Wait until they are 50 years old because citizens cannot share ideas with lawmakers.', correct: false }
+            ],
+            hint: 'Many real laws begin when citizens contact their representatives with a great idea!',
+            explanation: 'Awesome! Citizens of any age can contact their state legislators to propose ideas for new bills.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        weekLabel: 'W3 • Lesson 1',
+        title: 'Checks & Balances',
+        standardCode: 'Ohio CS 18 & 19',
+        standardSubtitle: 'Three Branches & Checks',
+        badge: 'Three Branches Shield',
+        icon: '⚖️',
+        accent: 'bg-indigo-600',
+        tint: 'bg-indigo-50',
+        briefing: [
+          {
+            icon: '🏛️',
+            title: 'Legislative Branch (Makes Laws)',
+            text: 'Congress (U.S.) and the General Assembly (Ohio) write, debate, and pass laws. They can override vetoes and approve judicial appointments.'
+          },
+          {
+            icon: '🏢',
+            title: 'Executive Branch (Enforces Laws)',
+            text: 'Led by the President (U.S.) and Governor (Ohio). Carries out laws, commands emergency responses, appoints judges, and can veto bills.'
+          },
+          {
+            icon: '⚖️',
+            title: 'Judicial Branch (Interprets Laws)',
+            text: 'Led by the Supreme Court. Reviews laws and court cases to decide if laws follow the Constitution (judicial review).'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'Executive Branch Duties',
+            icon: '🏢',
+            prompt: 'Which branch of government carries out (enforces) laws and leads emergency responses during a severe Ohio storm?',
+            options: [
+              { id: 'a', text: 'The Executive Branch (led by the President or Ohio Governor)', correct: true },
+              { id: 'b', text: 'The Judicial Branch (Supreme Court judges)', correct: false },
+              { id: 'c', text: 'The Legislative Branch (House and Senate)', correct: false }
+            ],
+            hint: 'Think of the branch that "executes" or carries out the laws—led by the President or Governor.',
+            explanation: 'Correct! The Executive Branch enforces laws and coordinates state and national emergency agencies.'
+          },
+          {
+            qNum: 2,
+            topic: 'Legislative Branch Power',
+            icon: '🏛️',
+            prompt: 'Which branch of government has the main job of writing, debating, and voting on new bills?',
+            options: [
+              { id: 'a', text: 'The Judicial Branch', correct: false },
+              { id: 'b', text: 'The Legislative Branch (Congress / Ohio General Assembly)', correct: true },
+              { id: 'c', text: 'The Executive Branch', correct: false }
+            ],
+            hint: 'Remember: "L" for Legislative = "L" for Laws (makes the laws).',
+            explanation: 'Yes! The Legislative Branch—Congress in Washington, D.C., and the General Assembly in Columbus—makes laws.'
+          },
+          {
+            qNum: 3,
+            topic: 'Judicial Review Check',
+            icon: '⚖️',
+            prompt: 'How can the Supreme Court (Judicial Branch) check the power of lawmakers and the President or Governor?',
+            options: [
+              { id: 'a', text: 'By declaring a law unconstitutional if it violates the Constitution.', correct: true },
+              { id: 'b', text: 'By collecting sales taxes at grocery stores.', correct: false },
+              { id: 'c', text: 'By writing brand-new laws every morning without Congress.', correct: false }
+            ],
+            hint: 'The Judicial Branch interprets laws to make sure they obey the Constitution.',
+            explanation: 'Spot on! If a law breaks the Constitution, the Supreme Court can strike it down as unconstitutional.'
+          },
+          {
+            qNum: 4,
+            topic: 'Why Checks & Balances Exist',
+            icon: '🛡️',
+            prompt: 'Congress passes a bill -> The President vetoes it -> Congress overrides the veto with a 2/3 vote. Why did the writers of the Constitution create this system of Checks and Balances?',
+            options: [
+              { id: 'a', text: 'So that no single branch or leader can become too powerful.', correct: true },
+              { id: 'b', text: 'So that only the President gets to make every decision alone.', correct: false },
+              { id: 'c', text: 'So that laws can never be changed once they are written.', correct: false }
+            ],
+            hint: 'Think about why power is divided among three separate branches instead of given to one ruler.',
+            explanation: 'Awesome! Checks and balances keep power shared and balanced so no one branch becomes too powerful.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        weekLabel: 'W3 • Lesson 2',
+        title: 'Ohio State & Local Leaders',
+        standardCode: 'Ohio CS 15',
+        standardSubtitle: 'State & Local Roles',
+        badge: 'Civic Directory Ace',
+        icon: '🗺️',
+        accent: 'bg-teal-600',
+        tint: 'bg-teal-50',
+        briefing: [
+          {
+            icon: '🌰',
+            title: 'Ohio State Leaders (Columbus)',
+            text: 'The Ohio Governor leads Ohio’s executive branch, and the Ohio General Assembly (House & Senate) writes state laws for all of Ohio.'
+          },
+          {
+            icon: '🏘️',
+            title: 'City & Village Leaders',
+            text: 'A Mayor and City/Village Council manage neighborhood streets, crosswalks, city parks, local police/fire, and city rules (ordinances).'
+          },
+          {
+            icon: '🗺️',
+            title: 'County & Township Leaders',
+            text: 'County Commissioners (such as in Clermont County or Hamilton County) and Township Trustees manage county roads, county services, and local budgets.'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'Role of the Ohio Governor',
+            icon: '🌰',
+            prompt: 'Who leads Ohio’s state executive branch in Columbus and signs or vetoes Ohio state bills?',
+            options: [
+              { id: 'a', text: 'The Governor of Ohio', correct: true },
+              { id: 'b', text: 'The Mayor of a single village', correct: false },
+              { id: 'c', text: 'The Chief Justice of the U.S. Supreme Court', correct: false }
+            ],
+            hint: 'Every state has a chief executive leader who works in the state capital (Columbus for Ohio).',
+            explanation: 'Correct! The Governor of Ohio heads the state executive branch in Columbus.'
+          },
+          {
+            qNum: 2,
+            topic: 'Local Street & Crosswalk Issue',
+            icon: '🚸',
+            prompt: 'A neighborhood street in your town has a deep pothole and needs a painted crosswalk near an elementary school. Which leaders handle this?',
+            options: [
+              { id: 'a', text: 'The U.S. President and Congress in Washington, D.C.', correct: false },
+              { id: 'b', text: 'Local leaders—such as the Mayor, City/Village Council, or County/Township officials.', correct: true },
+              { id: 'c', text: 'The Ohio Supreme Court judges.', correct: false }
+            ],
+            hint: 'Neighborhood streets, crosswalks, and local parks are handled closest to home!',
+            explanation: 'Yes! Local city, village, township, or county officials take care of neighborhood streets and crosswalks.'
+          },
+          {
+            qNum: 3,
+            topic: 'State vs. Local Responsibilities',
+            icon: '🏞️',
+            prompt: 'Which responsibility belongs to OHIO STATE GOVERNMENT rather than a local city government?',
+            options: [
+              { id: 'a', text: 'Setting statewide speed limits on Ohio state highways and running Ohio State Parks.', correct: true },
+              { id: 'b', text: 'Deciding which day trash cans are picked up on one city street.', correct: false },
+              { id: 'c', text: 'Running one neighborhood’s local community swimming pool.', correct: false }
+            ],
+            hint: 'Look for the job that affects the entire State of Ohio across many counties.',
+            explanation: 'Spot on! State highways, driver’s licenses, and Ohio State Parks are managed at the state level.'
+          },
+          {
+            qNum: 4,
+            topic: 'Ohio General Assembly',
+            icon: '🏛️',
+            prompt: 'Which group of elected state leaders meets at the Ohio Statehouse in Columbus to write and pass laws for all of Ohio?',
+            options: [
+              { id: 'a', text: 'The Ohio General Assembly (Ohio House of Representatives and Ohio Senate)', correct: true },
+              { id: 'b', text: 'Local School Crossing Guards', correct: false },
+              { id: 'c', text: 'The U.S. Postal Service', correct: false }
+            ],
+            hint: 'Ohio’s state legislature has two chambers—a House and a Senate—and is called the Ohio General ___ .',
+            explanation: 'Awesome! The Ohio General Assembly writes and passes state laws for all Ohioans.'
+          }
+        ]
+      },
+      {
+        id: 6,
+        weekLabel: 'W3 • Lesson 3',
+        title: 'Voting & Citizen Action',
+        standardCode: 'Ohio CS 15 & 20',
+        standardSubtitle: 'Civic Action & Bill of Rights',
+        badge: 'Buckeye Changemaker',
+        icon: '🗳️',
+        accent: 'bg-emerald-600',
+        tint: 'bg-emerald-50',
+        briefing: [
+          {
+            icon: '🗽',
+            title: 'First Amendment / Bill of Rights Freedoms',
+            text: 'The First Amendment protects five key freedoms: Religion, Speech, Press (news/writing), Assembly (gathering peacefully), and Petition (asking government for change).'
+          },
+          {
+            icon: '📣',
+            title: 'How 4th Graders Can Take Civic Action',
+            text: 'Even before turning 18 to vote, students can influence government by writing/emailing officials, signing petitions, volunteering, and speaking at public meetings.'
+          },
+          {
+            icon: '🔍',
+            title: 'Informed Decisions & Compromise',
+            text: 'Good citizens check reliable facts (not rumors!), listen respectfully to different viewpoints, and use compromise to solve community problems.'
+          }
+        ],
+        questions: [
+          {
+            qNum: 1,
+            topic: 'First Amendment: Assembly & Petition',
+            icon: '🪧',
+            prompt: 'Citizens gather peacefully outside City Hall holding signs asking leaders to build a safer bike lane. Which First Amendment right are they using?',
+            options: [
+              { id: 'a', text: 'Freedom of Assembly and the Right to Petition the Government', correct: true },
+              { id: 'b', text: 'The power to collect state income taxes', correct: false },
+              { id: 'c', text: 'The power to veto laws passed by Congress', correct: false }
+            ],
+            hint: 'Gathering together peacefully ("assemble") and asking leaders for change ("petition") are protected in the Bill of Rights.',
+            explanation: 'Correct! The First Amendment protects citizens’ right to gather peacefully (assembly) and petition leaders.'
+          },
+          {
+            qNum: 2,
+            topic: 'Right vs. Civic Responsibility',
+            icon: '⚖️',
+            prompt: 'Which of the following is a CIVIC RESPONSIBILITY of citizens rather than a First Amendment right?',
+            options: [
+              { id: 'a', text: 'Freedom of speech and freedom of religion', correct: false },
+              { id: 'b', text: 'Following laws, paying taxes, and voting in elections when 18 or older', correct: true },
+              { id: 'c', text: 'Freedom of the press to publish news articles', correct: false }
+            ],
+            hint: 'A "right" is a freedom protected for you; a "responsibility" is a duty you do to help your community.',
+            explanation: 'Yes! Obeying laws, paying taxes, serving on a jury, and voting are important civic responsibilities.'
+          },
+          {
+            qNum: 3,
+            topic: 'Youth Civic Action Before Age 18',
+            icon: '✉️',
+            prompt: 'Even though 4th graders are not 18 yet to vote in elections, how can they influence local or state government today?',
+            options: [
+              { id: 'a', text: 'Write letters/emails to their Mayor or State Representative, start a petition, or speak at a City Council meeting.', correct: true },
+              { id: 'b', text: '4th graders have zero ways to share ideas with government leaders.', correct: false },
+              { id: 'c', text: 'Paint their own traffic signs in the street without asking permission.', correct: false }
+            ],
+            hint: 'Citizens of ANY age can communicate with elected officials and organize petitions!',
+            explanation: 'Spot on! Writing officials, signing petitions, and speaking at public meetings are powerful ways 4th graders make a difference.'
+          },
+          {
+            qNum: 4,
+            topic: 'Informed Voting & Compromise',
+            icon: '🤝',
+            prompt: 'Why is researching reliable facts and listening to different viewpoints important before voting or making community decisions?',
+            options: [
+              { id: 'a', text: 'It helps citizens avoid false rumors, make informed choices, and find fair compromises that help everyone.', correct: true },
+              { id: 'b', text: 'So citizens can ignore all facts and pick randomly without reading.', correct: false },
+              { id: 'c', text: 'Because only one viewpoint is ever allowed to be spoken in a democracy.', correct: false }
+            ],
+            hint: 'Think about how good evidence and listening to neighbors lead to smarter, fairer solutions.',
+            explanation: 'Awesome! Checking reliable facts and respecting different viewpoints helps citizens vote wisely and compromise.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & AUTOMATIC LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'buckeye_civic_quest_w2w3_recording_v2';
+
+    function getTodayFormatted() {
+      return new Date().toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: 'numeric'
+      });
+    }
+
+    function createInitialMissionState() {
+      return {
+        done: false,
+        step: 'briefing', // 'briefing' | 'quiz' | 'summary'
+        qIdx: 0,
+        // Per-question tracking (indices 0..3):
+        // attemptedFirst: boolean (true once student submits first try for this question)
+        // firstTryCorrect: boolean (true ONLY if first click was correct)
+        // solved: boolean (true once student gets it right to advance)
+        // wrongHint: string | null (last wrong answer explanation shown while retrying)
+        questions: [
+          { attemptedFirst: false, firstTryCorrect: false, solved: false, wrongHint: null },
+          { attemptedFirst: false, firstTryCorrect: false, solved: false, wrongHint: null },
+          { attemptedFirst: false, firstTryCorrect: false, solved: false, wrongHint: null },
+          { attemptedFirst: false, firstTryCorrect: false, solved: false, wrongHint: null }
+        ]
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        studentName: '',
+        studentDate: getTodayFormatted(),
+        avatarId: 'explorer',
+        screen: 'welcome', // 'welcome' | 'hub' | 'mission1'..'mission6' | 'certificate'
+        soundEnabled: true,
+        xp: 0,
+        missions: {
+          1: createInitialMissionState(),
+          2: createInitialMissionState(),
+          3: createInitialMissionState(),
+          4: createInitialMissionState(),
+          5: createInitialMissionState(),
+          6: createInitialMissionState()
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const fresh = createDefaultState();
+          const merged = {
+            ...fresh,
+            ...parsed,
+            missions: { ...fresh.missions }
+          };
+          for (let id = 1; id <= 6; id++) {
+            if (parsed.missions && parsed.missions[id]) {
+              merged.missions[id] = {
+                ...createInitialMissionState(),
+                ...parsed.missions[id],
+                questions: (parsed.missions[id].questions || createInitialMissionState().questions).map((q, idx) => ({
+                  ...createInitialMissionState().questions[idx],
+                  ...q
+                }))
+              };
+            }
+          }
+          return merged;
+        }
+      } catch (e) {
+        console.warn('Could not load saved quest state:', e);
+      }
+      return createDefaultState();
+    }
+
+    let savePulseTimer = null;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashSaveIndicator();
+      } catch (e) {
+        console.warn('Could not save quest state:', e);
+      }
+      updateHUD();
+    }
+
+    function flashSaveIndicator() {
+      const el = document.getElementById('save-indicator');
+      const txt = document.getElementById('save-indicator-text');
+      if (!el || !txt) return;
+      txt.textContent = 'Saving...';
+      el.classList.add('bg-emerald-500', 'text-slate-950');
+      el.classList.remove('bg-emerald-950/90', 'text-emerald-300');
+      clearTimeout(savePulseTimer);
+      savePulseTimer = setTimeout(() => {
+        txt.textContent = 'Progress Saved ✓';
+        el.classList.remove('bg-emerald-500', 'text-slate-950');
+        el.classList.add('bg-emerald-950/90', 'text-emerald-300');
+      }, 650);
+    }
+
+    // =========================================================================
+    // 5. SCORING CALCULATIONS (1ST-TRY ACCURACY & MISSED QUESTION LOG)
+    // =========================================================================
+    function getMissionStats(mId) {
+      const mData = MISSIONS.find(m => m.id === mId);
+      const mState = state.missions[mId];
+      let firstTryCorrect = 0;
+      let attemptedCount = 0;
+      const missedTopics = [];
+
+      mState.questions.forEach((qSt, idx) => {
+        if (qSt.attemptedFirst) {
+          attemptedCount++;
+          if (qSt.firstTryCorrect) {
+            firstTryCorrect++;
+          } else {
+            const qMeta = mData.questions[idx];
+            missedTopics.push(`Q${qMeta.qNum}: ${qMeta.topic}`);
+          }
+        }
+      });
+
+      const total = mData.questions.length; // 4
+      const percent = Math.round((firstTryCorrect / total) * 100);
+      // Stars based on 1st-try accuracy: 4/4 = 3 stars, 3/4 = 2 stars, 1-2/4 = 1 star
+      const stars = !mState.done ? 0 : (firstTryCorrect === 4 ? 3 : (firstTryCorrect === 3 ? 2 : 1));
+
+      return {
+        firstTryCorrect,
+        attemptedCount,
+        total,
+        percent,
+        stars,
+        missedTopics,
+        missedText: missedTopics.length > 0
+          ? missedTopics.join('; ')
+          : (mState.done ? 'None — 100% on 1st try!' : (attemptedCount > 0 ? 'None so far' : 'Not started yet'))
+      };
+    }
+
+    function getOverallStats() {
+      let totalFirstCorrect = 0;
+      let totalQuestions = 24;
+      let completedMissions = 0;
+      let totalStars = 0;
+
+      for (let id = 1; id <= 6; id++) {
+        const st = getMissionStats(id);
+        totalFirstCorrect += st.firstTryCorrect;
+        totalStars += st.stars;
+        if (state.missions[id].done) completedMissions++;
+      }
+
+      return {
+        totalFirstCorrect,
+        totalQuestions,
+        overallPercent: Math.round((totalFirstCorrect / totalQuestions) * 100),
+        completedMissions,
+        totalStars
+      };
+    }
+
+    // =========================================================================
+    // 6. HUD, MODALS & NAVIGATION
+    // =========================================================================
+    function updateHUD() {
+      const hudStats = document.getElementById('hud-stats');
+      const progressWrap = document.getElementById('quest-progress-wrapper');
+      const progressBar = document.getElementById('quest-progress-bar');
+      const soundIcon = document.getElementById('sound-icon');
+      const fgBtn = document.getElementById('field-guide-btn');
+
+      soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+
+      if (state.screen.startsWith('mission')) {
+        fgBtn.classList.remove('hidden');
+      } else {
+        fgBtn.classList.add('hidden');
+      }
+
+      if (state.studentName && state.screen !== 'welcome') {
+        hudStats.classList.remove('hidden');
+        progressWrap.classList.remove('hidden');
+
+        const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+        const ov = getOverallStats();
+        document.getElementById('hud-avatar').textContent = av.emoji;
+        document.getElementById('hud-name').textContent = state.studentName;
+        document.getElementById('hud-xp').textContent = `${state.xp} XP`;
+        document.getElementById('hud-first-try').textContent = `${ov.totalFirstCorrect}/24`;
+        progressBar.style.width = `${Math.round((ov.completedMissions / 6) * 100)}%`;
+      } else {
+        hudStats.classList.add('hidden');
+        progressWrap.classList.add('hidden');
+      }
+    }
+
+    function navigate(screenName) {
+      playSound('click');
+      state.screen = screenName;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHubIfReady() {
+      if (state.studentName) navigate('hub');
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      if (state.soundEnabled) playSound('click');
+    }
+
+    let toastTimer = null;
+    function showToast(emoji, text) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-emoji').textContent = emoji;
+      document.getElementById('toast-text').textContent = text;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    // --- MY SCORE SHEET MODAL ---
+    function openScoreSheetModal() {
+      playSound('click');
+      document.getElementById('ss-student-name').textContent = state.studentName || 'Not Entered Yet';
+      document.getElementById('ss-student-date').textContent = state.studentDate || getTodayFormatted();
+
+      const tbody = document.getElementById('score-sheet-tbody');
+      tbody.innerHTML = MISSIONS.map(m => {
+        const st = getMissionStats(m.id);
+        const mState = state.missions[m.id];
+        const rowBg = mState.done ? 'bg-emerald-50/60' : (st.attemptedCount > 0 ? 'bg-amber-50/50' : 'bg-white');
+        const scoreDisplay = (mState.done || st.attemptedCount > 0)
+          ? `${st.firstTryCorrect} / ${st.total}`
+          : '— / 4';
+        const pctDisplay = (mState.done || st.attemptedCount > 0)
+          ? `${st.percent}%`
+          : '—%';
+
+        return `
+          <tr class="${rowBg}">
+            <td class="p-3 border-r-2 border-slate-900">
+              <div class="text-[11px] font-black uppercase text-slate-500">${m.weekLabel}</div>
+              <div class="font-black text-slate-950">${m.title}</div>
+            </td>
+            <td class="p-3 border-r-2 border-slate-900">
+              <span class="inline-block bg-slate-900 text-amber-300 rounded-md px-2 py-0.5 text-xs font-black">${m.standardCode}</span>
+              <div class="text-xs text-slate-700 mt-0.5">${m.standardSubtitle}</div>
+            </td>
+            <td class="p-3 border-r-2 border-slate-900 text-center font-black text-base text-slate-950">
+              ${scoreDisplay}
+            </td>
+            <td class="p-3 border-r-2 border-slate-900 text-center font-black text-base ${st.percent >= 75 && mState.done ? 'text-emerald-700' : 'text-slate-950'}">
+              ${pctDisplay}
+            </td>
+            <td class="p-3 text-xs ${st.missedTopics.length > 0 ? 'text-red-800 font-extrabold' : 'text-slate-700'}">
+              ${escapeHtml(st.missedText)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const ov = getOverallStats();
+      document.getElementById('ss-overall-score').textContent = `${ov.totalFirstCorrect} / ${ov.totalQuestions}`;
+      document.getElementById('ss-overall-pct').textContent = `${ov.overallPercent}%`;
+      document.getElementById('ss-overall-status').textContent = `${ov.completedMissions} of 6 Missions Completed`;
+
+      document.getElementById('score-sheet-modal').classList.remove('hidden');
+    }
+
+    function closeScoreSheetModal() {
+      playSound('click');
+      document.getElementById('score-sheet-modal').classList.add('hidden');
+    }
+
+    function copySummaryReport() {
+      const ov = getOverallStats();
+      const lines = [
+        `BUCKEYE CIVIC QUEST: WEEKS 2 & 3 — STUDENT SCORE SHEET`,
+        `Name: ${state.studentName || 'Student'} | Date: ${state.studentDate || getTodayFormatted()}`,
+        `Overall 1st-Try Score: ${ov.totalFirstCorrect}/${ov.totalQuestions} (${ov.overallPercent}%) | Missions Done: ${ov.completedMissions}/6`,
+        `------------------------------------------------------------`
+      ];
+      MISSIONS.forEach(m => {
+        const st = getMissionStats(m.id);
+        lines.push(`${m.weekLabel} (${m.standardCode} - ${m.title}): ${st.firstTryCorrect}/${st.total} (${st.percent}%) | Missed: ${st.missedText}`);
+      });
+
+      const textToCopy = lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = textToCopy;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋', 'Score Sheet summary copied! You can paste it into Google Classroom or Docs.');
+      } catch (e) {
+        showToast('ℹ️', 'Select and copy your scores from the table above.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // --- FIELD GUIDE HINT MODAL ---
+    function openFieldGuideModal() {
+      playSound('click');
+      const mNum = parseInt(state.screen.replace('mission', ''), 10) || 1;
+      const mData = MISSIONS.find(m => m.id === mNum);
+      document.getElementById('fg-modal-title').textContent = `${mData.weekLabel}: ${mData.title} (${mData.standardCode})`;
+      document.getElementById('fg-modal-body').innerHTML = mData.briefing.map(c => `
+        <div class="bg-sky-50 border-2 border-slate-900 rounded-2xl p-4 flex items-start gap-3">
+          <span class="text-2xl shrink-0">${c.icon}</span>
+          <div>
+            <h4 class="font-black text-slate-900">${c.title}</h4>
+            <p class="text-sm font-semibold text-slate-700 mt-0.5">${c.text}</p>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('field-guide-modal').classList.remove('hidden');
+    }
+
+    function closeFieldGuideModal() {
+      playSound('click');
+      document.getElementById('field-guide-modal').classList.add('hidden');
+    }
+
+    // --- EDIT PROFILE MODAL ---
+    function openProfileModal() {
+      playSound('click');
+      document.getElementById('edit-name-inp').value = state.studentName;
+      document.getElementById('edit-date-inp').value = state.studentDate;
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      playSound('click');
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function saveProfileEdits() {
+      const n = document.getElementById('edit-name-inp').value.trim();
+      const d = document.getElementById('edit-date-inp').value.trim();
+      if (n) state.studentName = n;
+      if (d) state.studentDate = d;
+      saveState();
+      closeProfileModal();
+      render();
+      showToast('✅', 'Name & Date updated and saved!');
+    }
+
+    // --- TWO-STEP RESET MODAL ---
+    function openResetModal() {
+      playSound('click');
+      document.getElementById('reset-step-1').classList.remove('hidden');
+      document.getElementById('reset-step-2').classList.add('hidden');
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      playSound('click');
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function advanceResetStep2() {
+      playSound('click');
+      document.getElementById('reset-step-1').classList.add('hidden');
+      document.getElementById('reset-step-2').classList.remove('hidden');
+    }
+
+    function executeFullReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      closeResetModal();
+      render();
+      showToast('🔄', 'Ready for a new student! Enter your name to start.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 7. MAIN SCREEN ROUTER
+    // =========================================================================
+    function render() {
+      updateHUD();
+      const app = document.getElementById('app-container');
+      if (state.screen === 'welcome') {
+        app.innerHTML = renderWelcome();
+      } else if (state.screen === 'hub') {
+        app.innerHTML = renderHub();
+      } else if (state.screen.startsWith('mission')) {
+        const mId = parseInt(state.screen.replace('mission', ''), 10);
+        app.innerHTML = renderMission(mId);
+      } else if (state.screen === 'certificate') {
+        app.innerHTML = renderCertificate();
+      } else {
+        app.innerHTML = renderWelcome();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 1: WELCOME / STUDENT CHECK-IN
+    // -------------------------------------------------------------------------
+    function renderWelcome() {
+      const avatarGrid = AVATARS.map(av => {
+        const selected = state.avatarId === av.id;
+        return `
+          <button type="button" onclick="pickAvatar('${av.id}')"
+            class="quest-btn text-left p-3.5 rounded-2xl flex items-center gap-3 ${selected ? 'bg-amber-300 ring-4 ring-slate-900' : 'bg-white hover:bg-slate-50'}">
+            <span class="text-3xl sm:text-4xl">${av.emoji}</span>
+            <div>
+              <div class="font-black text-slate-950 text-sm sm:text-base">${av.name}</div>
+              <div class="text-xs font-bold text-slate-600">${av.role}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="max-w-3xl mx-auto animate-pop">
+          <div class="quest-card bg-slate-900 text-white rounded-3xl p-6 sm:p-8 mb-6">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div class="text-6xl sm:text-7xl animate-float select-none">🏛️</div>
+              <div class="text-center sm:text-left">
+                <span class="inline-block bg-red-600 text-white border-2 border-white rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider mb-2">
+                  🌰 Ohio Grade 4 Social Studies WebQuest
+                </span>
+                <h2 class="heading-font text-3xl sm:text-4xl font-black leading-tight mb-2">
+                  Buckeye Civic Quest: <span class="text-amber-400">Weeks 2 &amp; 3</span>
+                </h2>
+                <p class="text-slate-200 font-semibold text-sm sm:text-base">
+                  Complete all 6 Ohio Social Studies missions! Your progress saves automatically on this device, and you can open <strong>My Score Sheet</strong> anytime to copy your scores onto your paper sheet.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quest-card bg-white rounded-3xl p-6 sm:p-8">
+            <h3 class="heading-font text-2xl font-black text-slate-900 mb-1">Step 1: Enter Your Name &amp; Date</h3>
+            <p class="text-sm font-semibold text-slate-600 mb-5">Match the Name and Date at the top of your paper Student Recording Sheet.</p>
+
+            <div id="welcome-err" class="hidden mb-4 bg-red-100 border-2 border-red-700 text-red-950 font-black text-sm rounded-xl p-3">
+              ⚠️ Please type your First &amp; Last Name before starting!
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div>
+                <label for="inp-name" class="block text-sm font-black text-slate-900 mb-1.5">First &amp; Last Name *</label>
+                <input id="inp-name" type="text" maxlength="36" value="${escapeHtml(state.studentName)}"
+                  placeholder="e.g., Maya Johnson"
+                  class="w-full border-3 border-slate-900 rounded-2xl px-4 py-3 text-base font-bold text-slate-950 focus:outline-none focus:ring-4 focus:ring-amber-300" />
+              </div>
+              <div>
+                <label for="inp-date" class="block text-sm font-black text-slate-900 mb-1.5">Date</label>
+                <input id="inp-date" type="text" maxlength="24" value="${escapeHtml(state.studentDate)}"
+                  class="w-full border-3 border-slate-900 rounded-2xl px-4 py-3 text-base font-bold text-slate-950 focus:outline-none focus:ring-4 focus:ring-amber-300" />
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-sm font-black text-slate-900 mb-2">Pick Your Civic Hero Badge:</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${avatarGrid}
+              </div>
+            </div>
+
+            <button onclick="beginQuest()" class="quest-btn w-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-2xl py-4 px-6 text-xl font-black flex items-center justify-center gap-3">
+              <span>🚀 Launch Mission Hub (6 Missions)</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickAvatar(id) {
+      playSound('click');
+      const n = document.getElementById('inp-name');
+      const d = document.getElementById('inp-date');
+      if (n) state.studentName = n.value.trim();
+      if (d) state.studentDate = d.value.trim();
+      state.avatarId = id;
+      saveState();
+      render();
+    }
+
+    function beginQuest() {
+      const nameVal = document.getElementById('inp-name').value.trim();
+      const dateVal = document.getElementById('inp-date').value.trim() || getTodayFormatted();
+      if (!nameVal) {
+        const err = document.getElementById('welcome-err');
+        err.classList.remove('hidden');
+        err.classList.add('animate-shake');
+        playSound('wrong');
+        return;
+      }
+      state.studentName = nameVal;
+      state.studentDate = dateVal;
+      playSound('correct');
+      navigate('hub');
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 2: MISSION HUB DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderHub() {
+      const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const ov = getOverallStats();
+
+      function renderMissionCard(m) {
+        const mState = state.missions[m.id];
+        const st = getMissionStats(m.id);
+        const starsHtml = [1, 2, 3].map(s => `<span class="text-base ${s <= st.stars ? 'opacity-100' : 'opacity-25'}">⭐</span>`).join('');
+
+        let statusPill = `<span class="bg-white border-2 border-slate-900 rounded-full px-2.5 py-0.5 text-[11px] font-black text-slate-700">Not Started</span>`;
+        if (mState.done) {
+          statusPill = `<span class="bg-emerald-300 border-2 border-slate-900 rounded-full px-2.5 py-0.5 text-[11px] font-black text-slate-950">✓ 1st-Try: ${st.firstTryCorrect}/4 (${st.percent}%)</span>`;
+        } else if (st.attemptedCount > 0) {
+          statusPill = `<span class="bg-amber-300 border-2 border-slate-900 rounded-full px-2.5 py-0.5 text-[11px] font-black text-slate-950">In Progress (${st.attemptedCount}/4)</span>`;
+        }
+
+        return `
+          <div class="quest-card ${m.tint} rounded-3xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="bg-slate-900 text-amber-300 rounded-full px-3 py-0.5 text-xs font-black">
+                  ${m.weekLabel} • ${m.standardCode}
+                </span>
+                <div class="flex items-center gap-0.5 bg-white border-2 border-slate-900 rounded-full px-2 py-0.5">
+                  ${starsHtml}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 mb-2.5">
+                <div class="w-12 h-12 rounded-2xl ${m.accent} text-white border-3 border-slate-900 flex items-center justify-center text-2xl shrink-0">
+                  ${m.icon}
+                </div>
+                <div>
+                  <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">Mission ${m.id} • ${m.standardSubtitle}</div>
+                  <h4 class="heading-font text-lg sm:text-xl font-black text-slate-950 leading-tight">${m.title}</h4>
+                </div>
+              </div>
+
+              <div class="mb-4">${statusPill}</div>
+            </div>
+
+            <div class="pt-3 border-t-2 border-slate-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-700">🏅 ${m.badge}</span>
+              <button onclick="navigate('mission${m.id}')"
+                class="quest-btn ${mState.done ? 'bg-white hover:bg-slate-100' : 'bg-amber-400 hover:bg-amber-300'} text-slate-950 rounded-xl px-4 py-2 text-xs sm:text-sm font-black shrink-0">
+                ${mState.done ? 'Review ↺' : (st.attemptedCount > 0 ? 'Resume ▶' : 'Start ▶')}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const week2Cards = MISSIONS.slice(0, 3).map(renderMissionCard).join('');
+      const week3Cards = MISSIONS.slice(3, 6).map(renderMissionCard).join('');
+
+      return `
+        <div class="animate-pop">
+          <!-- Explorer Status & Recording Sheet Quick Bar -->
+          <div class="quest-card bg-white rounded-3xl p-5 sm:p-6 mb-7 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 flex-col sm:flex-row text-center sm:text-left">
+              <div class="w-16 h-16 rounded-2xl bg-amber-300 border-3 border-slate-900 flex items-center justify-center text-4xl shrink-0">
+                ${av.emoji}
+              </div>
+              <div>
+                <h2 class="heading-font text-2xl sm:text-3xl font-black text-slate-950">
+                  Welcome, <span class="text-red-600">${escapeHtml(state.studentName)}</span>!
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">
+                  Complete each mission, then copy your <strong>1st-Try Score</strong>, <strong>Percent</strong>, and <strong>Missed Questions</strong> onto your paper Recording Sheet!
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+              <button onclick="openScoreSheetModal()" class="quest-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-2xl px-4 py-3 text-sm font-black flex items-center gap-2">
+                <span>📊</span>
+                <span>Open My Score Sheet (${ov.totalFirstCorrect}/24)</span>
+              </button>
+
+              <button onclick="navigate('certificate')" class="quest-btn ${ov.completedMissions > 0 ? 'bg-amber-300 hover:bg-amber-200' : 'bg-slate-100'} text-slate-950 rounded-2xl px-4 py-3 text-sm font-black flex items-center gap-1.5">
+                <span>🏆</span>
+                <span>Certificate</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- WEEK 2 MISSIONS -->
+          <div class="mb-8">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="bg-slate-900 text-amber-400 font-black text-xs uppercase tracking-wider px-3.5 py-1 rounded-full border-2 border-slate-900">
+                Week 2 Missions
+              </span>
+              <h3 class="heading-font text-xl sm:text-2xl font-black text-slate-900">
+                Constitutions, Taxes &amp; Lawmaking
+              </h3>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              ${week2Cards}
+            </div>
+          </div>
+
+          <!-- WEEK 3 MISSIONS -->
+          <div class="mb-6">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="bg-red-600 text-white font-black text-xs uppercase tracking-wider px-3.5 py-1 rounded-full border-2 border-slate-900">
+                Week 3 Missions
+              </span>
+              <h3 class="heading-font text-xl sm:text-2xl font-black text-slate-900">
+                Checks &amp; Balances, Leaders &amp; Citizen Action
+              </h3>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              ${week3Cards}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 3: MISSION ENGINE (BRIEFING -> 4 INTERACTIVE QUESTIONS -> SCORE CARD)
+    // -------------------------------------------------------------------------
+    function renderMission(mId) {
+      const mData = MISSIONS.find(m => m.id === mId);
+      const mState = state.missions[mId];
+
+      // STEP 1: MINI-LESSON BRIEFING
+      if (mState.step === 'briefing') {
+        const cardsHtml = mData.briefing.map(c => `
+          <div class="quest-card-sm bg-slate-50 rounded-2xl p-4">
+            <div class="text-3xl mb-1.5">${c.icon}</div>
+            <h4 class="heading-font font-black text-base text-slate-950 mb-1">${c.title}</h4>
+            <p class="text-xs sm:text-sm font-semibold text-slate-700">${c.text}</p>
+          </div>
+        `).join('');
+
+        return `
+          <div class="max-w-3xl mx-auto animate-pop">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <button onclick="navigate('hub')" class="quest-btn bg-white rounded-xl px-3.5 py-1.5 text-sm font-black text-slate-900">← Mission Hub</button>
+              <span class="bg-slate-900 text-amber-300 rounded-full px-3.5 py-1 text-xs font-black">${mData.weekLabel} • ${mData.standardCode}</span>
+            </div>
+
+            <div class="quest-card bg-white rounded-3xl p-6 sm:p-8">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-14 h-14 rounded-2xl ${mData.accent} text-white border-3 border-slate-900 flex items-center justify-center text-3xl shrink-0">
+                  ${mData.icon}
+                </div>
+                <div>
+                  <div class="text-xs font-black uppercase tracking-wider text-slate-500">Mission ${mData.id} Mini-Lesson • ${mData.standardSubtitle}</div>
+                  <h2 class="heading-font text-2xl sm:text-3xl font-black text-slate-950">${mData.title}</h2>
+                </div>
+              </div>
+
+              <div class="bg-amber-50 border-2 border-amber-600 rounded-2xl p-3.5 mb-5 text-xs sm:text-sm font-bold text-amber-950">
+                🎯 <strong>Scoring Tip:</strong> Your <strong>1st-Try Score</strong> counts your first answer on each of the 4 questions! Read these 3 mini-lesson cards carefully before starting.
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                ${cardsHtml}
+              </div>
+
+              <button onclick="startMissionQuiz(${mId})" class="quest-btn w-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-2xl py-4 px-6 text-lg sm:text-xl font-black">
+                Start 4-Question Mission Challenge ▶
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 2: 4 INTERACTIVE QUESTIONS (FIRST-ATTEMPT TRACKED, MUST SOLVE TO ADVANCE)
+      if (mState.step === 'quiz') {
+        const qIdx = mState.qIdx;
+        const qData = mData.questions[qIdx];
+        const qSt = mState.questions[qIdx];
+        const pct = Math.round(((qIdx + (qSt.solved ? 1 : 0)) / 4) * 100);
+
+        const optionsHtml = qData.options.map((opt, i) => {
+          let btnClass = 'bg-slate-50 hover:bg-amber-50 text-slate-950';
+          if (qSt.solved) {
+            if (opt.correct) {
+              btnClass = 'bg-emerald-200 border-emerald-900 text-emerald-950';
+            } else {
+              btnClass = 'bg-slate-100 opacity-55 text-slate-600';
+            }
+          }
+          return `
+            <button onclick="submitQuestionAnswer(${mId}, '${opt.id}')" ${qSt.solved ? 'disabled' : ''}
+              class="quest-btn w-full text-left ${btnClass} rounded-2xl p-4 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">
+                ${String.fromCharCode(65 + i)}
+              </span>
+              <span class="font-bold text-sm sm:text-base">${opt.text}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="max-w-3xl mx-auto animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <button onclick="navigate('hub')" class="quest-btn bg-white rounded-xl px-3.5 py-1.5 text-sm font-black text-slate-900">← Mission Hub</button>
+              <div class="flex items-center gap-2">
+                <span class="bg-slate-900 text-amber-300 rounded-full px-3 py-1 text-xs font-black">${mData.weekLabel} • ${mData.standardCode}</span>
+                <span class="bg-white border-2 border-slate-900 rounded-full px-3 py-1 text-xs font-black">Question ${qIdx + 1} of 4</span>
+              </div>
+            </div>
+
+            <div class="quest-card bg-white rounded-3xl p-6 sm:p-8">
+              <!-- Question Progress Bar -->
+              <div class="w-full bg-slate-200 h-3 rounded-full border-2 border-slate-900 overflow-hidden mb-5">
+                <div class="${mData.accent} h-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+
+              <!-- Topic Tag & Prompt -->
+              <div class="bg-slate-50 border-3 border-slate-900 rounded-2xl p-5 mb-5 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                <span class="text-5xl shrink-0">${qData.icon}</span>
+                <div>
+                  <span class="inline-block bg-amber-200 border border-slate-900 rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase text-slate-950 mb-1.5">
+                    Q${qData.qNum} Topic: ${qData.topic}
+                  </span>
+                  <h3 class="heading-font text-lg sm:text-xl font-black text-slate-950 leading-snug">${qData.prompt}</h3>
+                </div>
+              </div>
+
+              <!-- Answer Choices -->
+              <div class="space-y-3 mb-5">${optionsHtml}</div>
+
+              <!-- Retry Hint Box (Shown if missed on 1st or 2nd try, before solved) -->
+              ${!qSt.solved && qSt.wrongHint ? `
+                <div class="animate-shake rounded-2xl p-4 border-3 bg-amber-100 border-amber-700 text-amber-950 mb-4">
+                  <div class="font-black text-sm sm:text-base mb-1">💡 Not quite! Try again to unlock the next question:</div>
+                  <p class="text-xs sm:text-sm font-bold">${qSt.wrongHint}</p>
+                  <p class="text-[11px] font-extrabold text-amber-900 mt-1.5">
+                    (Note: Missed on 1st try — this question will be listed on your Score Sheet to review!)
+                  </p>
+                </div>
+              ` : ''}
+
+              <!-- Solved Feedback Box -->
+              ${qSt.solved ? `
+                <div class="animate-pop rounded-2xl p-4 border-3 ${qSt.firstTryCorrect ? 'bg-emerald-100 border-emerald-800 text-emerald-950' : 'bg-sky-100 border-sky-800 text-sky-950'} mb-4">
+                  <div class="font-black text-base mb-1">
+                    ${qSt.firstTryCorrect ? '🌟 Correct on Your 1st Try! (+25 XP)' : '✅ Got It! (+10 XP — Logged for Review on Score Sheet)'}
+                  </div>
+                  <p class="text-sm font-bold">${qData.explanation}</p>
+                </div>
+                <button onclick="advanceMissionQuestion(${mId})" class="quest-btn w-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-2xl py-4 text-lg font-black">
+                  ${qIdx + 1 < 4 ? `Continue to Question ${qIdx + 2} ▶` : 'Finish Mission & See Recording Sheet Score ▶'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 3: END-OF-MISSION RECORDING SHEET SCORE CARD
+      const st = getMissionStats(mId);
+      const starsHtml = [1, 2, 3].map(s => `<span class="text-4xl ${s <= st.stars ? 'opacity-100' : 'opacity-25'}">⭐</span>`).join(' ');
+      const nextScreen = mId < 6 ? `mission${mId + 1}` : 'certificate';
+
+      return `
+        <div class="max-w-3xl mx-auto animate-pop">
+          <div class="quest-card bg-white rounded-3xl p-6 sm:p-8">
+            <div class="text-center mb-5">
+              <span class="inline-block bg-emerald-400 border-2 border-slate-900 rounded-full px-4 py-1 text-xs font-black uppercase tracking-wider text-slate-950 mb-2">
+                Mission ${mId} Complete!
+              </span>
+              <h2 class="heading-font text-2xl sm:text-3xl font-black text-slate-950">
+                🏅 Badge Earned: <span class="text-red-600">${mData.badge}</span>
+              </h2>
+              <div class="flex justify-center gap-2 mt-2">${starsHtml}</div>
+            </div>
+
+            <!-- PROMINENT "WRITE THIS ON YOUR RECORDING SHEET!" BOX -->
+            <div class="bg-amber-100 border-3 border-slate-900 rounded-3xl p-5 sm:p-6 mb-6">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-2xl">✏️</span>
+                <h3 class="heading-font text-xl font-black text-slate-950">Write This on Your Recording Sheet!</h3>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 mb-4">
+                Find the row for <strong>${mData.weekLabel} (${mData.title})</strong> • <strong>${mData.standardCode}</strong> on your paper sheet and copy these exact numbers:
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 text-center">
+                  <div class="text-[11px] font-black uppercase text-slate-500">Ohio Standard</div>
+                  <div class="text-lg font-black text-slate-950 mt-0.5">${mData.standardCode}</div>
+                </div>
+                <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 text-center">
+                  <div class="text-[11px] font-black uppercase text-slate-500">1st-Try Score</div>
+                  <div class="text-2xl font-black text-emerald-700 mt-0.5">${st.firstTryCorrect} / ${st.total}</div>
+                </div>
+                <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 text-center">
+                  <div class="text-[11px] font-black uppercase text-slate-500">Percent</div>
+                  <div class="text-2xl font-black text-slate-950 mt-0.5">${st.percent}%</div>
+                </div>
+              </div>
+
+              <div class="bg-white border-2 border-slate-900 rounded-2xl p-3.5">
+                <div class="text-[11px] font-black uppercase text-slate-500 mb-0.5">Missed Questions / Notes Column:</div>
+                <div class="text-sm font-extrabold ${st.missedTopics.length > 0 ? 'text-red-700' : 'text-emerald-800'}">
+                  ${escapeHtml(st.missedText)}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button onclick="openScoreSheetModal()" class="quest-btn flex-1 bg-sky-300 hover:bg-sky-200 text-slate-950 rounded-2xl py-3.5 px-4 font-black text-sm sm:text-base">
+                📊 View Full Score Sheet
+              </button>
+              <button onclick="navigate('hub')" class="quest-btn flex-1 bg-white hover:bg-slate-100 text-slate-950 rounded-2xl py-3.5 px-4 font-black text-sm sm:text-base">
+                🗺️ Mission Hub
+              </button>
+              <button onclick="navigate('${nextScreen}')" class="quest-btn flex-1 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-2xl py-3.5 px-4 font-black text-sm sm:text-base">
+                ${mId < 6 ? `Mission ${mId + 1} ▶` : '🏆 Final Certificate ▶'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMissionQuiz(mId) {
+      playSound('click');
+      const mState = state.missions[mId];
+      // If replaying a completed mission, preserve prior 1st-try record unless reset, or jump to first unsolved question
+      if (mState.done) {
+        // Allow reviewing from Q1 while keeping original 1st-try score intact
+        mState.step = 'quiz';
+        mState.qIdx = 0;
+      } else {
+        mState.step = 'quiz';
+        // Resume at first unsolved question if returning mid-mission
+        const firstUnsolved = mState.questions.findIndex(q => !q.solved);
+        mState.qIdx = firstUnsolved >= 0 ? firstUnsolved : 0;
+      }
+      saveState();
+      render();
+    }
+
+    function submitQuestionAnswer(mId, optId) {
+      const mData = MISSIONS.find(m => m.id === mId);
+      const mState = state.missions[mId];
+      const qIdx = mState.qIdx;
+      const qData = mData.questions[qIdx];
+      const qSt = mState.questions[qIdx];
+
+      if (qSt.solved) return;
+
+      const chosen = qData.options.find(o => o.id === optId);
+      const isFirstTry = !qSt.attemptedFirst;
+
+      if (isFirstTry) {
+        qSt.attemptedFirst = true;
+        qSt.firstTryCorrect = Boolean(chosen && chosen.correct);
+      }
+
+      if (chosen && chosen.correct) {
+        qSt.solved = true;
+        qSt.wrongHint = null;
+        state.xp += isFirstTry ? 25 : 10;
+        playSound('correct');
+      } else {
+        qSt.wrongHint = qData.hint;
+        playSound('wrong');
+      }
+
+      saveState();
+      render();
+    }
+
+    function advanceMissionQuestion(mId) {
+      playSound('click');
+      const mState = state.missions[mId];
+      if (mState.qIdx + 1 < 4) {
+        mState.qIdx++;
+      } else {
+        mState.done = true;
+        mState.step = 'summary';
+        playSound('fanfare');
+        launchConfetti();
+      }
+      saveState();
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 4: OFFICIAL JUNIOR CIVIC LEADER CERTIFICATE
+    // -------------------------------------------------------------------------
+    function renderCertificate() {
+      const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const ov = getOverallStats();
+
+      const badgesGrid = MISSIONS.map(m => {
+        const mState = state.missions[m.id];
+        const st = getMissionStats(m.id);
+        return `
+          <div class="border-2 border-slate-900 rounded-2xl p-3 text-center ${mState.done ? 'bg-emerald-50' : 'bg-slate-100 opacity-55'}">
+            <div class="text-2xl mb-1">${m.icon}</div>
+            <div class="font-black text-xs text-slate-950">${m.badge}</div>
+            <div class="text-[11px] font-bold text-slate-600">${m.weekLabel} • ${m.standardCode}</div>
+            <div class="text-xs font-black mt-1">
+              ${mState.done ? `1st-Try: ${st.firstTryCorrect}/4 (${st.percent}%)` : 'Not Completed'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="max-w-4xl mx-auto animate-pop">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-5">
+            <button onclick="navigate('hub')" class="quest-btn bg-white rounded-xl px-4 py-2 text-sm font-black text-slate-950">← Back to Mission Hub</button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openScoreSheetModal()" class="quest-btn bg-sky-300 hover:bg-sky-200 text-slate-950 rounded-xl px-4 py-2 text-sm font-black">
+                📊 Open My Score Sheet
+              </button>
+              <button onclick="window.print()" class="quest-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded-xl px-5 py-2 text-sm font-black flex items-center gap-2">
+                <span>🖨️</span>
+                <span>Print Certificate</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="certificate-printable" class="quest-card bg-white rounded-3xl p-6 sm:p-10 border-4 border-slate-900">
+            <div class="border-4 border-double border-red-600 rounded-2xl p-5 sm:p-8 text-center">
+              <div class="flex items-center justify-center gap-3 mb-2">
+                <div class="w-10 h-8 bg-red-600 ohio-burgee flex items-center justify-center border-2 border-slate-900">
+                  <span class="text-white font-black text-[10px] pr-1">OH</span>
+                </div>
+                <span class="text-xs sm:text-sm font-black uppercase tracking-widest text-slate-700">
+                  State of Ohio • Grade 4 Social Studies WebQuest
+                </span>
+              </div>
+
+              <h2 class="heading-font text-3xl sm:text-4xl font-black text-slate-950 mb-2">
+                Official Junior Civic Leader Certificate
+              </h2>
+              <p class="text-sm font-bold text-slate-600 mb-4">This certificate proudly recognizes</p>
+
+              <div class="inline-flex items-center gap-3 bg-amber-100 border-3 border-slate-900 rounded-2xl px-6 py-3 mb-4">
+                <span class="text-4xl">${av.emoji}</span>
+                <div class="text-left">
+                  <div class="heading-font text-2xl sm:text-3xl font-black text-red-600">${escapeHtml(state.studentName || 'Buckeye Explorer')}</div>
+                  <div class="text-xs font-extrabold text-slate-700">Date: ${escapeHtml(state.studentDate || getTodayFormatted())}</div>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base font-bold text-slate-800 max-w-2xl mx-auto mb-5">
+                For completing <strong>Buckeye Civic Quest: Weeks 2 &amp; 3</strong>, aligned to Ohio Grade 4 Social Studies Content Statements <strong>15, 17, 18, 19, 20, 22, and 23</strong>.
+              </p>
+
+              <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+                <div class="bg-slate-900 text-white rounded-2xl p-3">
+                  <div class="text-[11px] font-bold text-amber-400 uppercase">Missions</div>
+                  <div class="text-xl font-black">${ov.completedMissions} / 6</div>
+                </div>
+                <div class="bg-slate-900 text-white rounded-2xl p-3">
+                  <div class="text-[11px] font-bold text-amber-400 uppercase">1st-Try Score</div>
+                  <div class="text-xl font-black">${ov.totalFirstCorrect} / 24 (${ov.overallPercent}%)</div>
+                </div>
+                <div class="bg-slate-900 text-white rounded-2xl p-3">
+                  <div class="text-[11px] font-bold text-amber-400 uppercase">Civic XP</div>
+                  <div class="text-xl font-black">${state.xp} XP</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6 text-left">
+                ${badgesGrid}
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-slate-300 text-xs font-extrabold text-slate-600">
+                <div>Date: <span class="text-slate-950">${escapeHtml(state.studentDate || getTodayFormatted())}</span></div>
+                <div>Buckeye Civic Quest • Ohio Grade 4 Social Studies</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot Application
+    render();
+  </script>
+</body>
+</html>
